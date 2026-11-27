@@ -1,0 +1,27 @@
+# gradle
+.gradle/
+build/
+.kotlin/
+
+# android studio
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+
+# local machine config
+local.properties
+
+# signing and secrets
+*.jks
+*.keystore
+keystore.properties
+
+# os files
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
