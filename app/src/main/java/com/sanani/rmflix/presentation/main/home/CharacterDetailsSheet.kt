@@ -1,33 +1,36 @@
 package com.sanani.rmflix.presentation.main.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.sanani.rmflix.R
+import com.sanani.rmflix.domain.model.CharacterStatusDomainModel
 import com.sanani.rmflix.presentation.model.CharacterDetailsUiModel
 import com.sanani.rmflix.presentation.theme.RmflixTheme
 
@@ -50,9 +53,9 @@ fun CharacterDetailsContent(details: CharacterDetailsUiModel, modifier: Modifier
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
     ) {
+        // wide banner image, top aligned so faces are not cropped
         AsyncImage(
             model = details.imageUrl,
             contentDescription = details.name,
@@ -60,27 +63,59 @@ fun CharacterDetailsContent(details: CharacterDetailsUiModel, modifier: Modifier
             error = placeholder,
             fallback = placeholder,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(160.dp).clip(MaterialTheme.shapes.large),
+            alignment = Alignment.TopCenter,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(IMAGE_ASPECT_RATIO)
+                .clip(MaterialTheme.shapes.extraLarge),
         )
-        Spacer(Modifier.height(16.dp))
-        Text(details.name, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        DetailRow(stringResource(R.string.detail_status), stringResource(details.statusRes))
-        DetailRow(stringResource(R.string.detail_species), details.species ?: fallback)
-        DetailRow(stringResource(R.string.detail_gender), details.gender ?: fallback)
-        DetailRow(stringResource(R.string.detail_origin), details.origin ?: fallback)
-        DetailRow(stringResource(R.string.detail_location), details.location ?: fallback)
+        Spacer(Modifier.height(12.dp))
+        Text(details.name, style = MaterialTheme.typography.headlineSmall)
+        StatusIndicator(status = details.status, modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(12.dp))
+
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column {
+                InfoRow(stringResource(R.string.detail_species), details.species ?: fallback)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                InfoRow(stringResource(R.string.detail_gender), details.gender ?: fallback)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                InfoRow(stringResource(R.string.detail_origin), details.origin ?: fallback)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                InfoRow(stringResource(R.string.detail_location), details.location ?: fallback)
+            }
+        }
     }
 }
 
+// label on the left, value on the right, one compact line each
 @Composable
-private fun DetailRow(label: String, value: String) {
-    ListItem(
-        overlineContent = { Text(label) },
-        headlineContent = { Text(value) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+private fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
+    }
 }
+
+private const val IMAGE_ASPECT_RATIO = 1.3f
 
 @Preview(showBackground = true, name = "Character details")
 @Composable
@@ -88,14 +123,14 @@ private fun CharacterDetailsContentPreview() {
     RmflixTheme {
         CharacterDetailsContent(
             details = CharacterDetailsUiModel(
-                id = 1,
-                name = "Rick Sanchez",
+                id = 4,
+                name = "Beth Smith",
                 imageUrl = null,
-                statusRes = R.string.status_alive,
+                status = CharacterStatusDomainModel.Alive,
                 species = "Human",
-                gender = "Male",
-                origin = null,
-                location = "Citadel of Ricks",
+                gender = "Female",
+                origin = "Earth (C-137)",
+                location = null,
             ),
         )
     }

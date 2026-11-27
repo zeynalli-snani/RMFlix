@@ -49,10 +49,9 @@
     <string name="action_retry">Retry</string>
     <string name="loading_characters">Loading characters</string>
     <string name="loading_more_characters">Loading more characters</string>
-    <string name="next_page_failed">The next page could not be loaded.</string>
+    <string name="next_page_failed">Couldn\'t jump to the next page.</string>
 
     <!-- character details -->
-    <string name="detail_status">Status</string>
     <string name="detail_species">Species</string>
     <string name="detail_gender">Gender</string>
     <string name="detail_origin">Origin</string>
@@ -60,12 +59,12 @@
     <string name="value_not_available">Not available</string>
 
     <!-- network errors -->
-    <string name="error_connection">No internet connection. Check your network and try again.</string>
-    <string name="error_timeout">The server took too long to respond. Please try again.</string>
-    <string name="error_secure_connection">A secure connection to the server could not be made.</string>
-    <string name="error_http">The server returned an error (HTTP %1$d).</string>
-    <string name="error_decoding">The server response could not be read.</string>
-    <string name="error_unknown">Something went wrong. Please try again.</string>
+    <string name="error_connection">Looks like you\'re stuck in a dimension with no internet. Check your connection and try again.</string>
+    <string name="error_timeout">The portal took too long to open. Give it another shot.</string>
+    <string name="error_secure_connection">Couldn\'t open a safe portal to the Citadel. Try again later.</string>
+    <string name="error_http">The Citadel\'s servers glitched out (HTTP %1$d). Try again in a bit.</string>
+    <string name="error_decoding">That data came from a weird dimension and couldn\'t be read.</string>
+    <string name="error_unknown">Wubba lubba dub dub! Something went wrong. Please try again.</string>
 
     <!-- profile -->
     <string name="profile_photo">Profile photo</string>
