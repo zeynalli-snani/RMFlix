@@ -13,7 +13,7 @@ interface AccountRepository {
     suspend fun setSessionActive(active: Boolean)
     suspend fun getProfile(): ProfileDomainModel?
 
-    // returns the path of the new private copy
+    // returns the path of the new private copy, throws ProfilePhotoException when the file is rejected
     suspend fun replaceProfilePhoto(sourceUri: String): String
     suspend fun clearAccount()
 }

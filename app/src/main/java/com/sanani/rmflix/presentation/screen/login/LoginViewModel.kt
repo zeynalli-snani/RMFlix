@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.sanani.rmflix.domain.interactor.Authenticator
 import com.sanani.rmflix.domain.model.LoginResultDomainModel
 import com.sanani.rmflix.presentation.mapper.toCredentialsDomainModel
+import com.sanani.rmflix.presentation.mapper.toEmailInput
+import com.sanani.rmflix.presentation.mapper.toPasswordInput
 import com.sanani.rmflix.presentation.reducer.LoginReducer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,8 +33,8 @@ class LoginViewModel @Inject constructor(
 
     fun onAction(action: LoginAction) {
         when (action) {
-            is LoginAction.EmailChanged -> _state.update { reducer.onEmailChanged(it, action.value) }
-            is LoginAction.PasswordChanged -> _state.update { reducer.onPasswordChanged(it, action.value) }
+            is LoginAction.EmailChanged -> _state.update { reducer.onEmailChanged(it, action.value.toEmailInput()) }
+            is LoginAction.PasswordChanged -> _state.update { reducer.onPasswordChanged(it, action.value.toPasswordInput()) }
             LoginAction.LogInClicked -> handleLogIn()
             LoginAction.CreateAccountClicked -> _effects.tryEmit(LoginEffect.OpenRegistration)
         }

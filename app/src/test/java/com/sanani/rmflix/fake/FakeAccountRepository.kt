@@ -13,8 +13,12 @@ class FakeAccountRepository : AccountRepository {
     var sessionActive = false
     var photoPath: String? = null
     var failWrites = false
+    var failReads = false
 
-    override suspend fun hasAccount(): Boolean = account != null
+    override suspend fun hasAccount(): Boolean {
+        if (failReads) throw AccountStorageException("read failed")
+        return account != null
+    }
 
     override suspend fun saveAccount(account: AccountDomainModel) {
         if (failWrites) throw AccountStorageException("write failed")

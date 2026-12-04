@@ -2,6 +2,8 @@ package com.sanani.rmflix.data.repository
 
 import androidx.core.net.toUri
 import com.sanani.rmflix.data.local.AccountLocalDataSource
+import com.sanani.rmflix.data.model.PhotoSaveResultDataModel
+import com.sanani.rmflix.exception.ProfilePhotoException
 import com.sanani.rmflix.domain.model.AccountDomainModel
 import com.sanani.rmflix.domain.model.CredentialsDomainModel
 import com.sanani.rmflix.domain.model.ProfileDomainModel
@@ -39,7 +41,12 @@ class AccountRepositoryImpl @Inject constructor(
     }
 
     override suspend fun replaceProfilePhoto(sourceUri: String): String =
-        localDataSource.replacePhoto(sourceUri.toUri()) ?: throw AccountStorageException("photo could not be saved")
+        when (val result = localDataSource.replacePhoto(sourceUri.toUri())) {
+            is PhotoSaveResultDataModel.Saved -> result.path
+            PhotoSaveResultDataModel.UnsupportedFormat -> throw ProfilePhotoException.UnsupportedFormat()
+            PhotoSaveResultDataModel.TooLarge -> throw ProfilePhotoException.TooLarge()
+            PhotoSaveResultDataModel.Failed -> throw ProfilePhotoException.SaveFailed()
+        }
 
     override suspend fun clearAccount() {
         if (!localDataSource.clearAccount()) throw AccountStorageException("account could not be removed")

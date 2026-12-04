@@ -5,6 +5,11 @@ import com.sanani.rmflix.R
 import com.sanani.rmflix.domain.model.StatusFilterDomainModel
 import com.sanani.rmflix.domain.model.StatusOrderDomainModel
 
+const val MAX_QUERY_LENGTH = 50
+
+// what the search field accepts, longer text or pasted line breaks are cut
+fun String.toQueryInput(): String = withoutLineBreaks().take(MAX_QUERY_LENGTH)
+
 // the typed text becomes the name query, so "rick " and "rick" are the same search
 fun String.toSearchQuery(): String = trim()
 

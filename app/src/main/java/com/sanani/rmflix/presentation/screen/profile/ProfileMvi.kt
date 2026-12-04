@@ -18,6 +18,9 @@ sealed interface ProfileAction {
 
     // null when the user closed the picker without choosing
     data class PhotoPicked(val uri: String?) : ProfileAction
+
+    // the device has no app that can pick a photo
+    data object PhotoPickerUnavailable : ProfileAction
     data object PasswordVisibilityToggled : ProfileAction
     data object ScreenLeft : ProfileAction
     data object LogOutClicked : ProfileAction

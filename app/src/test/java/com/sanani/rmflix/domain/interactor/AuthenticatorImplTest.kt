@@ -88,6 +88,27 @@ class AuthenticatorImplTest {
     }
 
     @Test
+    fun ageAboveOneHundredFiftyIsRejected() = runTest {
+        assertEquals(ValidationErrorDomainModel.InvalidAge, registrationErrors(TestData.validForm.copy(age = "151"))[AccountFieldDomainModel.Age])
+        assertEquals(ValidationErrorDomainModel.InvalidAge, registrationErrors(TestData.validForm.copy(age = "99999999999"))[AccountFieldDomainModel.Age])
+    }
+
+    // checking that email case does not matter but password case does
+    @Test
+    fun loginEmailIgnoresCaseButPasswordDoesNot() = runTest {
+        authenticator.register(TestData.validForm)
+
+        assertEquals(LoginResultDomainModel.WrongCredentials, authenticator.logIn(CredentialsDomainModel("sanani@test.com", "PASS1234")))
+        assertEquals(LoginResultDomainModel.Success, authenticator.logIn(CredentialsDomainModel("Sanani@Test.com", "pass1234")))
+    }
+
+    @Test
+    fun unreadableStorageCountsAsNoAccount() = runTest {
+        repository.failReads = true
+        assertEquals(SessionStateDomainModel.NoAccount, authenticator.getSessionState())
+    }
+
+    @Test
     fun loginWithoutAccountIsWrongCredentials() = runTest {
         assertEquals(LoginResultDomainModel.WrongCredentials, authenticator.logIn(CredentialsDomainModel("sanani@test.com", "pass1234")))
     }

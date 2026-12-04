@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sanani.rmflix.domain.interactor.Authenticator
 import com.sanani.rmflix.domain.model.RegistrationResultDomainModel
+import com.sanani.rmflix.presentation.mapper.toAgeInput
+import com.sanani.rmflix.presentation.mapper.toEmailInput
 import com.sanani.rmflix.presentation.mapper.toFormDomainModel
+import com.sanani.rmflix.presentation.mapper.toNameInput
+import com.sanani.rmflix.presentation.mapper.toPasswordInput
 import com.sanani.rmflix.presentation.reducer.RegistrationReducer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,11 +35,11 @@ class RegistrationViewModel @Inject constructor(
 
     fun onAction(action: RegistrationAction) {
         when (action) {
-            is RegistrationAction.NameChanged -> _state.update { reducer.onNameChanged(it, action.value) }
-            is RegistrationAction.SurnameChanged -> _state.update { reducer.onSurnameChanged(it, action.value) }
-            is RegistrationAction.AgeChanged -> _state.update { reducer.onAgeChanged(it, action.value) }
-            is RegistrationAction.EmailChanged -> _state.update { reducer.onEmailChanged(it, action.value) }
-            is RegistrationAction.PasswordChanged -> _state.update { reducer.onPasswordChanged(it, action.value) }
+            is RegistrationAction.NameChanged -> _state.update { reducer.onNameChanged(it, action.value.toNameInput()) }
+            is RegistrationAction.SurnameChanged -> _state.update { reducer.onSurnameChanged(it, action.value.toNameInput()) }
+            is RegistrationAction.AgeChanged -> _state.update { reducer.onAgeChanged(it, action.value.toAgeInput()) }
+            is RegistrationAction.EmailChanged -> _state.update { reducer.onEmailChanged(it, action.value.toEmailInput()) }
+            is RegistrationAction.PasswordChanged -> _state.update { reducer.onPasswordChanged(it, action.value.toPasswordInput()) }
             RegistrationAction.SubmitClicked -> handleSubmit()
         }
     }

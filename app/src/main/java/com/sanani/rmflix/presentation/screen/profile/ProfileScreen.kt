@@ -1,5 +1,6 @@
 package com.sanani.rmflix.presentation.screen.profile
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,8 +35,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,8 +75,11 @@ fun ProfileScreen(
 
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            ProfileEffect.LaunchPhotoPicker ->
+            ProfileEffect.LaunchPhotoPicker -> try {
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            } catch (e: ActivityNotFoundException) {
+                viewModel.onAction(ProfileAction.PhotoPickerUnavailable)
+            }
             is ProfileEffect.ShowMessage -> scope.launch { snackbarHostState.showSnackbar(resources.getString(effect.messageRes)) }
             ProfileEffect.NavigateToRegistration -> onLoggedOut()
         }
@@ -190,7 +196,9 @@ private fun ProfilePhoto(photoPath: String?, isSaving: Boolean, onClick: () -> U
             .clickable(enabled = !isSaving, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (photoPath == null) {
+        // the placeholder also shows if a saved photo can no longer be decoded
+        var loadFailed by remember(photoPath) { mutableStateOf(false) }
+        if (photoPath == null || loadFailed) {
             Icon(
                 painter = painterResource(R.drawable.ic_person),
                 contentDescription = stringResource(R.string.profile_photo),
@@ -202,6 +210,7 @@ private fun ProfilePhoto(photoPath: String?, isSaving: Boolean, onClick: () -> U
                 model = File(photoPath),
                 contentDescription = stringResource(R.string.profile_photo),
                 contentScale = ContentScale.Crop,
+                onError = { loadFailed = true },
                 modifier = Modifier.fillMaxSize(),
             )
         }

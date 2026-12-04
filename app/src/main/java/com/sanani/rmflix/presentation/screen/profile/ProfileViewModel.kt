@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sanani.rmflix.R
 import com.sanani.rmflix.domain.interactor.ProfileInteractor
+import com.sanani.rmflix.presentation.mapper.toPhotoErrorRes
 import com.sanani.rmflix.presentation.mapper.toUiModel
 import com.sanani.rmflix.presentation.reducer.ProfileReducer
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -37,6 +38,7 @@ class ProfileViewModel @Inject constructor(
         when (action) {
             ProfileAction.ChangePhotoClicked -> handleChangePhoto()
             is ProfileAction.PhotoPicked -> handlePhotoPicked(action.uri)
+            ProfileAction.PhotoPickerUnavailable -> _effects.tryEmit(ProfileEffect.ShowMessage(R.string.error_photo_picker_unavailable))
             ProfileAction.PasswordVisibilityToggled -> _state.update(reducer::onPasswordVisibilityToggled)
             ProfileAction.ScreenLeft -> _state.update(reducer::onPasswordVisibilityReset)
             ProfileAction.LogOutClicked -> _state.update(reducer::onLogoutRequested)
@@ -67,9 +69,9 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             profileInteractor.changePhoto(uri)
                 .onSuccess { path -> _state.update { reducer.onPhotoSaved(it, path) } }
-                .onFailure {
+                .onFailure { error ->
                     _state.update(reducer::onPhotoSaveFailed)
-                    _effects.emit(ProfileEffect.ShowMessage(R.string.error_photo_save_failed))
+                    _effects.emit(ProfileEffect.ShowMessage(error.toPhotoErrorRes()))
                 }
         }
     }

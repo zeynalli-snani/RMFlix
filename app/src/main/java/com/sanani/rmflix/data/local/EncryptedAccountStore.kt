@@ -7,8 +7,10 @@ import android.util.Base64
 import com.sanani.rmflix.data.model.CredentialsDataModel
 import com.sanani.rmflix.di.SecurePreferences
 import com.sanani.rmflix.extensions.commitEdits
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -68,6 +70,10 @@ class EncryptedAccountStore @Inject constructor(
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(TAG_LENGTH_BITS, iv.fromBase64()))
             String(cipher.doFinal(ciphertext.fromBase64()), Charsets.UTF_8)
         } catch (e: GeneralSecurityException) {
+            null
+        } catch (e: ProviderException) {
+            null
+        } catch (e: IOException) {
             null
         } catch (e: IllegalArgumentException) {
             null

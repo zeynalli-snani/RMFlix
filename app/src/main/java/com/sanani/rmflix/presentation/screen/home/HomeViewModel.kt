@@ -9,6 +9,7 @@ import com.sanani.rmflix.domain.model.StatusFilterDomainModel
 import com.sanani.rmflix.domain.model.StatusOrderDomainModel
 import com.sanani.rmflix.exception.CharacterBrowsingException
 import com.sanani.rmflix.presentation.mapper.toMessageRes
+import com.sanani.rmflix.presentation.mapper.toQueryInput
 import com.sanani.rmflix.presentation.mapper.toSearchQuery
 import com.sanani.rmflix.presentation.mapper.toUiModel
 import com.sanani.rmflix.presentation.reducer.HomeReducer
@@ -73,7 +74,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun handleQueryChanged(query: String) {
+    private fun handleQueryChanged(rawQuery: String) {
+        val query = rawQuery.toQueryInput()
         _state.update { reducer.onQueryChanged(it, query) }
         savedStateHandle[KEY_QUERY] = query
     }

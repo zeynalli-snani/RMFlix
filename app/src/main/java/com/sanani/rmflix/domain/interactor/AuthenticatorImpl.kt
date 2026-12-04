@@ -16,11 +16,14 @@ class AuthenticatorImpl @Inject constructor(
     private val accountRepository: AccountRepository,
 ) : Authenticator {
 
-    override suspend fun getSessionState(): SessionStateDomainModel = when {
-        !accountRepository.hasAccount() -> SessionStateDomainModel.NoAccount
-        accountRepository.isSessionActive() -> SessionStateDomainModel.SignedIn
-        else -> SessionStateDomainModel.SignedOut
-    }
+    // unreadable storage is treated as no account so the app never crashes at launch
+    override suspend fun getSessionState(): SessionStateDomainModel = runSuspendCatching {
+        when {
+            !accountRepository.hasAccount() -> SessionStateDomainModel.NoAccount
+            accountRepository.isSessionActive() -> SessionStateDomainModel.SignedIn
+            else -> SessionStateDomainModel.SignedOut
+        }
+    }.getOrDefault(SessionStateDomainModel.NoAccount)
 
     override suspend fun register(form: RegistrationFormDomainModel): RegistrationResultDomainModel {
         if (accountRepository.hasAccount()) return RegistrationResultDomainModel.AccountAlreadyExists
@@ -50,7 +53,7 @@ class AuthenticatorImpl @Inject constructor(
         // email is trimmed the same way as on registration, password is kept as typed
         val supplied = credentials.copy(email = credentials.email.trim())
         return runSuspendCatching {
-            if (accountRepository.getCredentials() == supplied) {
+            if (accountRepository.getCredentials()?.matches(supplied) == true) {
                 accountRepository.setSessionActive(true)
                 LoginResultDomainModel.Success
             } else {
@@ -74,12 +77,17 @@ class AuthenticatorImpl @Inject constructor(
         if (credentials.password.isEmpty()) put(AccountFieldDomainModel.Password, ValidationErrorDomainModel.PasswordRequired)
     }
 
-    private fun parseAge(age: String): Int? = age.trim().toIntOrNull()?.takeIf { it > 0 }
+    // email addresses are not case sensitive in practice, the password must match exactly
+    private fun CredentialsDomainModel.matches(supplied: CredentialsDomainModel): Boolean =
+        email.equals(supplied.email, ignoreCase = true) && password == supplied.password
+
+    private fun parseAge(age: String): Int? = age.trim().toIntOrNull()?.takeIf { it in 1..MAX_AGE }
 
     private fun isValidEmail(email: String): Boolean = EMAIL_PATTERN.matches(email.trim())
 
     private companion object {
         const val MIN_PASSWORD_LENGTH = 8
+        const val MAX_AGE = 150
         val EMAIL_PATTERN = Regex("""^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$""")
     }
 }
