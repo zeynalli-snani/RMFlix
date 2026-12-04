@@ -1,9 +1,9 @@
 package com.sanani.rmflix.di
 
-import com.sanani.rmflix.domain.interactor.AuthInteractor
-import com.sanani.rmflix.domain.interactor.AuthInteractorImpl
-import com.sanani.rmflix.domain.interactor.CharacterBrowsingInteractor
-import com.sanani.rmflix.domain.interactor.CharacterBrowsingInteractorImpl
+import com.sanani.rmflix.domain.interactor.Authenticator
+import com.sanani.rmflix.domain.interactor.AuthenticatorImpl
+import com.sanani.rmflix.domain.interactor.CharacterInteractor
+import com.sanani.rmflix.domain.interactor.CharacterInteractorImpl
 import com.sanani.rmflix.domain.interactor.ProfileInteractor
 import com.sanani.rmflix.domain.interactor.ProfileInteractorImpl
 import dagger.Binds
@@ -16,10 +16,10 @@ import dagger.hilt.components.SingletonComponent
 abstract class DomainModule {
 
     @Binds
-    abstract fun bindAuthInteractor(impl: AuthInteractorImpl): AuthInteractor
+    abstract fun bindAuthenticator(impl: AuthenticatorImpl): Authenticator
 
     @Binds
-    abstract fun bindCharacterBrowsingInteractor(impl: CharacterBrowsingInteractorImpl): CharacterBrowsingInteractor
+    abstract fun bindCharacterInteractor(impl: CharacterInteractorImpl): CharacterInteractor
 
     @Binds
     abstract fun bindProfileInteractor(impl: ProfileInteractorImpl): ProfileInteractor

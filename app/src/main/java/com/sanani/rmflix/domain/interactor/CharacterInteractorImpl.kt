@@ -6,17 +6,15 @@ import com.sanani.rmflix.domain.model.PageCursorDomainModel
 import com.sanani.rmflix.domain.model.StatusFilterDomainModel
 import com.sanani.rmflix.domain.model.StatusOrderDomainModel
 import com.sanani.rmflix.domain.repository.CharacterRepository
-import com.sanani.rmflix.domain.rule.StatusOrderRule
 import com.sanani.rmflix.extensions.runSuspendCatching
 import javax.inject.Inject
 
-class CharacterBrowsingInteractorImpl @Inject constructor(
+class CharacterInteractorImpl @Inject constructor(
     private val characterRepository: CharacterRepository,
-    private val statusOrderRule: StatusOrderRule,
-) : CharacterBrowsingInteractor {
+) : CharacterInteractor {
 
     override fun firstCursor(filter: StatusFilterDomainModel, order: StatusOrderDomainModel): PageCursorDomainModel =
-        PageCursorDomainModel(status = statusOrderRule.statusGroups(filter, order).first(), page = FIRST_PAGE)
+        PageCursorDomainModel(status = statusGroups(filter, order).first(), page = FIRST_PAGE)
 
     override suspend fun loadPage(
         name: String,
@@ -24,7 +22,7 @@ class CharacterBrowsingInteractorImpl @Inject constructor(
         order: StatusOrderDomainModel,
         cursor: PageCursorDomainModel,
     ): Result<CharacterPageDomainModel> = runSuspendCatching {
-        val groups = statusOrderRule.statusGroups(filter, order)
+        val groups = statusGroups(filter, order)
         var page = characterRepository.getStatusPage(name, cursor)
         var next = nextCursor(cursor, page.hasNextPage, groups)
 
@@ -35,6 +33,19 @@ class CharacterBrowsingInteractorImpl @Inject constructor(
             next = nextCursor(current, page.hasNextPage, groups)
         }
         CharacterPageDomainModel(page.characters, next)
+    }
+
+    // status groups to page through, in the order they should appear
+    private fun statusGroups(filter: StatusFilterDomainModel, order: StatusOrderDomainModel): List<CharacterStatusDomainModel> {
+        val ordered = when (order) {
+            StatusOrderDomainModel.AliveFirst -> listOf(CharacterStatusDomainModel.Alive, CharacterStatusDomainModel.Dead, CharacterStatusDomainModel.Unknown)
+            StatusOrderDomainModel.DeadFirst -> listOf(CharacterStatusDomainModel.Dead, CharacterStatusDomainModel.Alive, CharacterStatusDomainModel.Unknown)
+        }
+        return when (filter) {
+            StatusFilterDomainModel.All -> ordered
+            StatusFilterDomainModel.Alive -> listOf(CharacterStatusDomainModel.Alive)
+            StatusFilterDomainModel.Dead -> listOf(CharacterStatusDomainModel.Dead)
+        }
     }
 
     // finish the current status group before moving to the next one

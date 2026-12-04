@@ -5,7 +5,7 @@ import com.sanani.rmflix.domain.model.PageCursorDomainModel
 import com.sanani.rmflix.domain.model.StatusFilterDomainModel
 import com.sanani.rmflix.domain.model.StatusOrderDomainModel
 
-interface CharacterBrowsingInteractor {
+interface CharacterInteractor {
     fun firstCursor(filter: StatusFilterDomainModel, order: StatusOrderDomainModel): PageCursorDomainModel
 
     // failures are CharacterBrowsingException with the page that failed

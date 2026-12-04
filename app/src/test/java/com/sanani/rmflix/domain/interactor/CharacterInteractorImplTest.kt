@@ -9,7 +9,6 @@ import com.sanani.rmflix.domain.model.StatusFilterDomainModel
 import com.sanani.rmflix.domain.model.StatusOrderDomainModel
 import com.sanani.rmflix.domain.model.StatusPageDomainModel
 import com.sanani.rmflix.domain.repository.CharacterRepository
-import com.sanani.rmflix.domain.rule.StatusOrderRule
 import com.sanani.rmflix.exception.CharacterBrowsingException
 import com.sanani.rmflix.exception.NetworkException
 import com.sanani.rmflix.fake.TestData
@@ -18,7 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class CharacterBrowsingInteractorImplTest {
+class CharacterInteractorImplTest {
 
     // pages keyed by status and page number, missing keys fail with a connection error
     private class FakeCharacterRepository(private val pages: Map<PageCursorDomainModel, StatusPageDomainModel>) : CharacterRepository {
@@ -33,6 +32,19 @@ class CharacterBrowsingInteractorImplTest {
     private fun page(vararg ids: Int, status: CharacterStatusDomainModel, hasNext: Boolean) =
         StatusPageDomainModel(ids.map { TestData.character(it, status) }, hasNext)
 
+    // checking every filter and order combination starts on the right status group
+    @Test
+    fun firstCursorFollowsFilterAndOrder() {
+        val interactor = CharacterInteractorImpl(FakeCharacterRepository(emptyMap()))
+
+        assertEquals(Alive, interactor.firstCursor(StatusFilterDomainModel.All, StatusOrderDomainModel.AliveFirst).status)
+        assertEquals(Dead, interactor.firstCursor(StatusFilterDomainModel.All, StatusOrderDomainModel.DeadFirst).status)
+        StatusOrderDomainModel.entries.forEach { order ->
+            assertEquals(Alive, interactor.firstCursor(StatusFilterDomainModel.Alive, order).status)
+            assertEquals(Dead, interactor.firstCursor(StatusFilterDomainModel.Dead, order).status)
+        }
+    }
+
     @Test
     fun finishesOneStatusGroupBeforeTheNext() = runTest {
         val repository = FakeCharacterRepository(
@@ -43,11 +55,10 @@ class CharacterBrowsingInteractorImplTest {
                 PageCursorDomainModel(Unknown, 1) to page(5, status = Unknown, hasNext = false),
             ),
         )
-        val interactor = CharacterBrowsingInteractorImpl(repository, StatusOrderRule())
-        val first = interactor.firstCursor(StatusFilterDomainModel.All, StatusOrderDomainModel.DeadFirst)
+        val interactor = CharacterInteractorImpl(repository)
 
         val ids = mutableListOf<Int>()
-        var cursor: PageCursorDomainModel? = first
+        var cursor: PageCursorDomainModel? = interactor.firstCursor(StatusFilterDomainModel.All, StatusOrderDomainModel.DeadFirst)
         while (cursor != null) {
             val result = interactor.loadPage("rick", StatusFilterDomainModel.All, StatusOrderDomainModel.DeadFirst, cursor).getOrThrow()
             ids += result.characters.map { it.id }
@@ -70,7 +81,7 @@ class CharacterBrowsingInteractorImplTest {
                 PageCursorDomainModel(Unknown, 1) to page(status = Unknown, hasNext = false),
             ),
         )
-        val interactor = CharacterBrowsingInteractorImpl(repository, StatusOrderRule())
+        val interactor = CharacterInteractorImpl(repository)
 
         val result = interactor.loadPage("", StatusFilterDomainModel.All, StatusOrderDomainModel.AliveFirst, PageCursorDomainModel(Alive, 1)).getOrThrow()
 
@@ -80,8 +91,7 @@ class CharacterBrowsingInteractorImplTest {
 
     @Test
     fun singleStatusFilterStopsAfterItsGroup() = runTest {
-        val repository = FakeCharacterRepository(mapOf(PageCursorDomainModel(Dead, 1) to page(1, status = Dead, hasNext = false)))
-        val interactor = CharacterBrowsingInteractorImpl(repository, StatusOrderRule())
+        val interactor = CharacterInteractorImpl(FakeCharacterRepository(mapOf(PageCursorDomainModel(Dead, 1) to page(1, status = Dead, hasNext = false))))
 
         val result = interactor.loadPage("", StatusFilterDomainModel.Dead, StatusOrderDomainModel.AliveFirst, PageCursorDomainModel(Dead, 1)).getOrThrow()
 
@@ -90,8 +100,7 @@ class CharacterBrowsingInteractorImplTest {
 
     @Test
     fun failureCarriesTheFailedPage() = runTest {
-        val repository = FakeCharacterRepository(mapOf(PageCursorDomainModel(Alive, 1) to page(status = Alive, hasNext = false)))
-        val interactor = CharacterBrowsingInteractorImpl(repository, StatusOrderRule())
+        val interactor = CharacterInteractorImpl(FakeCharacterRepository(mapOf(PageCursorDomainModel(Alive, 1) to page(status = Alive, hasNext = false))))
 
         val error = interactor.loadPage("", StatusFilterDomainModel.All, StatusOrderDomainModel.AliveFirst, PageCursorDomainModel(Alive, 1))
             .exceptionOrNull() as CharacterBrowsingException
