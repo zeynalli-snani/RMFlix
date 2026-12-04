@@ -5,8 +5,7 @@ import com.sanani.rmflix.domain.model.CharacterPageDomainModel
 import com.sanani.rmflix.domain.model.CharacterStatusDomainModel
 import com.sanani.rmflix.domain.model.PageCursorDomainModel
 import com.sanani.rmflix.fake.TestData
-import com.sanani.rmflix.presentation.main.home.HomeState
-import com.sanani.rmflix.presentation.model.ErrorMessageUiModel
+import com.sanani.rmflix.presentation.screen.home.HomeState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,12 +33,11 @@ class HomeReducerTest {
     @Test
     fun failedNextPageKeepsCardsAndRemembersCursor() {
         val loaded = HomeState(characters = listOf(TestData.character(1)), nextCursor = cursor)
-        val error = ErrorMessageUiModel(R.string.error_connection)
 
-        val state = reducer.onNextPageFailed(reducer.onNextPageLoading(loaded), error, cursor)
+        val state = reducer.onNextPageFailed(reducer.onNextPageLoading(loaded), R.string.error_connection, cursor)
 
         assertEquals(listOf(1), state.characters.map { it.id })
-        assertEquals(error, state.nextPageError)
+        assertEquals(R.string.error_connection, state.nextPageErrorRes)
         assertEquals(cursor, state.failedCursor)
         assertFalse(state.canLoadMore)
     }

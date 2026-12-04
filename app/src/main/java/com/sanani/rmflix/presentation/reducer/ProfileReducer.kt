@@ -1,7 +1,7 @@
 package com.sanani.rmflix.presentation.reducer
 
-import com.sanani.rmflix.presentation.main.profile.ProfileState
-import com.sanani.rmflix.presentation.model.ProfileUiModel
+import com.sanani.rmflix.presentation.screen.profile.ProfileState
+import com.sanani.rmflix.presentation.screen.profile.ProfileUiModel
 
 class ProfileReducer {
 

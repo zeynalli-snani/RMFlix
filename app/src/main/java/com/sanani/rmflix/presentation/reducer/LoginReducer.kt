@@ -2,8 +2,8 @@ package com.sanani.rmflix.presentation.reducer
 
 import com.sanani.rmflix.domain.model.AccountFieldDomainModel
 import com.sanani.rmflix.domain.model.LoginResultDomainModel
-import com.sanani.rmflix.presentation.auth.login.LoginFormError
-import com.sanani.rmflix.presentation.auth.login.LoginState
+import com.sanani.rmflix.presentation.screen.login.LoginFormError
+import com.sanani.rmflix.presentation.screen.login.LoginState
 
 class LoginReducer {
 

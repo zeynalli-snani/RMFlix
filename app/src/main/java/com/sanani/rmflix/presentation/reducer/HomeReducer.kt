@@ -4,9 +4,8 @@ import com.sanani.rmflix.domain.model.CharacterPageDomainModel
 import com.sanani.rmflix.domain.model.PageCursorDomainModel
 import com.sanani.rmflix.domain.model.StatusFilterDomainModel
 import com.sanani.rmflix.domain.model.StatusOrderDomainModel
-import com.sanani.rmflix.presentation.main.home.HomeState
-import com.sanani.rmflix.presentation.model.CharacterDetailsUiModel
-import com.sanani.rmflix.presentation.model.ErrorMessageUiModel
+import com.sanani.rmflix.presentation.screen.home.CharacterUiModel
+import com.sanani.rmflix.presentation.screen.home.HomeState
 
 class HomeReducer {
 
@@ -26,8 +25,8 @@ class HomeReducer {
         failedCursor = null,
         isInitialLoading = true,
         isNextPageLoading = false,
-        initialError = null,
-        nextPageError = null,
+        initialErrorRes = null,
+        nextPageErrorRes = null,
         selectedCharacter = null,
     )
 
@@ -37,12 +36,12 @@ class HomeReducer {
         isInitialLoading = false,
     )
 
-    fun onFirstPageFailed(state: HomeState, error: ErrorMessageUiModel, failedCursor: PageCursorDomainModel): HomeState =
-        state.copy(isInitialLoading = false, initialError = error, failedCursor = failedCursor)
+    fun onFirstPageFailed(state: HomeState, errorRes: Int, failedCursor: PageCursorDomainModel): HomeState =
+        state.copy(isInitialLoading = false, initialErrorRes = errorRes, failedCursor = failedCursor)
 
-    fun onFirstPageRetrying(state: HomeState): HomeState = state.copy(isInitialLoading = true, initialError = null)
+    fun onFirstPageRetrying(state: HomeState): HomeState = state.copy(isInitialLoading = true, initialErrorRes = null)
 
-    fun onNextPageLoading(state: HomeState): HomeState = state.copy(isNextPageLoading = true, nextPageError = null)
+    fun onNextPageLoading(state: HomeState): HomeState = state.copy(isNextPageLoading = true, nextPageErrorRes = null)
 
     // pages are merged by id so a character never shows twice
     fun onNextPageLoaded(state: HomeState, page: CharacterPageDomainModel): HomeState = state.copy(
@@ -53,10 +52,10 @@ class HomeReducer {
     )
 
     // loaded cards stay, only the failed page is remembered for retry
-    fun onNextPageFailed(state: HomeState, error: ErrorMessageUiModel, failedCursor: PageCursorDomainModel): HomeState =
-        state.copy(isNextPageLoading = false, nextPageError = error, failedCursor = failedCursor)
+    fun onNextPageFailed(state: HomeState, errorRes: Int, failedCursor: PageCursorDomainModel): HomeState =
+        state.copy(isNextPageLoading = false, nextPageErrorRes = errorRes, failedCursor = failedCursor)
 
-    fun onCharacterSelected(state: HomeState, details: CharacterDetailsUiModel): HomeState = state.copy(selectedCharacter = details)
+    fun onCharacterSelected(state: HomeState, character: CharacterUiModel): HomeState = state.copy(selectedCharacter = character)
 
     fun onDetailsDismissed(state: HomeState): HomeState = state.copy(selectedCharacter = null)
 }

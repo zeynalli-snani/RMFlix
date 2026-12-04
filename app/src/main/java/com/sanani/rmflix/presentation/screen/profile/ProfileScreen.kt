@@ -1,4 +1,4 @@
-package com.sanani.rmflix.presentation.main.profile
+package com.sanani.rmflix.presentation.screen.profile
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -49,10 +49,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.sanani.rmflix.R
-import com.sanani.rmflix.presentation.component.CollectEffects
-import com.sanani.rmflix.presentation.component.ErrorContent
-import com.sanani.rmflix.presentation.component.LoadingContent
-import com.sanani.rmflix.presentation.model.ProfileUiModel
+import com.sanani.rmflix.presentation.utils.CollectEffects
+import com.sanani.rmflix.presentation.composable.LoadingIndicator
 import com.sanani.rmflix.presentation.theme.RmflixTheme
 import kotlinx.coroutines.launch
 import java.io.File
@@ -104,12 +102,15 @@ fun ProfileContent(
         val contentModifier = Modifier.fillMaxSize().padding(innerPadding)
         val profile = state.profile
         when {
-            state.isLoading -> LoadingContent(stringResource(R.string.nav_profile), contentModifier)
-            profile == null -> ErrorContent(
-                message = stringResource(R.string.error_profile_load_failed),
-                onRetry = { onAction(ProfileAction.RetryClicked) },
-                modifier = contentModifier,
-            )
+            state.isLoading -> LoadingIndicator(stringResource(R.string.nav_profile), contentModifier)
+            profile == null -> Column(
+                modifier = contentModifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.error_profile_load_failed), color = MaterialTheme.colorScheme.error)
+                Button(onClick = { onAction(ProfileAction.RetryClicked) }) { Text(stringResource(R.string.action_retry)) }
+            }
             else -> ProfileDetails(state = state, profile = profile, onAction = onAction, modifier = contentModifier)
         }
     }

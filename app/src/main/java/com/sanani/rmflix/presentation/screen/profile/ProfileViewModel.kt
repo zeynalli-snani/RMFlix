@@ -1,4 +1,4 @@
-package com.sanani.rmflix.presentation.main.profile
+package com.sanani.rmflix.presentation.screen.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

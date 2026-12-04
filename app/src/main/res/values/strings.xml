@@ -62,7 +62,7 @@
     <string name="error_connection">Looks like you\'re stuck in a dimension with no internet. Check your connection and try again.</string>
     <string name="error_timeout">The portal took too long to open. Give it another shot.</string>
     <string name="error_secure_connection">Couldn\'t open a safe portal to the Citadel. Try again later.</string>
-    <string name="error_http">The Citadel\'s servers glitched out (HTTP %1$d). Try again in a bit.</string>
+    <string name="error_http">The Citadel\'s servers glitched out. Try again in a bit.</string>
     <string name="error_decoding">That data came from a weird dimension and couldn\'t be read.</string>
     <string name="error_unknown">Wubba lubba dub dub! Something went wrong. Please try again.</string>
 

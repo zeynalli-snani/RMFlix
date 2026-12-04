@@ -15,7 +15,7 @@
         android:theme="@style/Theme.Rmflix">
 
         <activity
-            android:name=".presentation.auth.AuthActivity"
+            android:name=".presentation.activity.AuthenticationActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -25,7 +25,7 @@
         </activity>
 
         <activity
-            android:name=".presentation.main.MainActivity"
+            android:name=".presentation.activity.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

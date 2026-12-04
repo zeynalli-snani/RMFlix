@@ -1,4 +1,4 @@
-package com.sanani.rmflix.presentation.model
+package com.sanani.rmflix.presentation.screen.profile
 
 data class ProfileUiModel(
     val name: String,

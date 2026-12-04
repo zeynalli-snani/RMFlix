@@ -1,7 +1,6 @@
-package com.sanani.rmflix.presentation.main.profile
+package com.sanani.rmflix.presentation.screen.profile
 
 import androidx.annotation.StringRes
-import com.sanani.rmflix.presentation.model.ProfileUiModel
 
 data class ProfileState(
     val profile: ProfileUiModel? = null,

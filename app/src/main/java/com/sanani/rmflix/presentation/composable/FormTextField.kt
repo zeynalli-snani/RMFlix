@@ -1,4 +1,4 @@
-package com.sanani.rmflix.presentation.component
+package com.sanani.rmflix.presentation.composable
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions

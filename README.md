@@ -19,19 +19,20 @@ Coil 3, Kotlin coroutines and Flow. Min SDK 24, target SDK 37, AGP 9.
 ## Architecture
 
 ```
-data          service (Retrofit), model + model/response (DTOs), local (prefs, keystore, photo files), remote, repository
-domain        model, repository interfaces, interactor (interface + impl), rule (validation, credentials, status order)
-presentation  auth (register, login), main (home, profile), session, component, theme, model, mapper, reducer
-network       reusable response handler
-mapper        data <-> domain extension functions
-di            DataModule, DomainModule, PresentationModule
-navigation    auth and main routes and graphs
+data          service (CharacterService), model + model/response (DTOs), local (EncryptedAccountStore,
+              AccountLocalDataSource), remote (CharacterRemoteDataSource), repository
+domain        model, repository interfaces, interactor (Authenticator, CharacterInteractor, ProfileInteractor + Impl)
+presentation  activity, composable, mapper, reducer, screen (home, login, profile, registration), theme, utils
+network       RetrofitExceptionHandler
+mapper        AccountMapper, CharacterMapper, NetworkFailureMapper
+di            DataModule, DomainModule, PresentationModule, Qualifiers
+navigation    auth and main routes and graphs, activity navigator
 exception     app exceptions
-extensions    shared helpers
+extensions    shared helpers (SharedPreferencesExt, ResultExtensions)
 ```
 
-Each screen uses MVVM with MVI inside the view model: a `State`, `Action` and `Effect` type, one public `onAction`,
-and every state change goes through a reducer.
+Each screen uses MVVM with MVI inside the view model: a `State`, `Action` and `Effect` type in its `*Mvi.kt` file,
+one public `onAction`, and every state change goes through a reducer.
 
 ## Storage
 

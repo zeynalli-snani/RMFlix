@@ -6,8 +6,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.sanani.rmflix.presentation.auth.login.LoginScreen
-import com.sanani.rmflix.presentation.auth.register.RegisterScreen
+import com.sanani.rmflix.presentation.screen.login.LoginScreen
+import com.sanani.rmflix.presentation.screen.registration.RegistrationScreen
 
 @Composable
 fun AuthNavGraph(
@@ -22,7 +22,7 @@ fun AuthNavGraph(
         modifier = modifier,
     ) {
         composable<RegistrationRoute> {
-            RegisterScreen(
+            RegistrationScreen(
                 onRegistered = {
                     // after registering only the login screen stays in the stack
                     navController.navigate(LoginRoute) {

@@ -1,4 +1,4 @@
-package com.sanani.rmflix.presentation.main.home
+package com.sanani.rmflix.presentation.screen.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,22 +31,21 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.sanani.rmflix.R
 import com.sanani.rmflix.domain.model.CharacterStatusDomainModel
-import com.sanani.rmflix.presentation.model.CharacterDetailsUiModel
 import com.sanani.rmflix.presentation.theme.RmflixTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CharacterDetailsSheet(details: CharacterDetailsUiModel, onDismiss: () -> Unit) {
+fun CharacterDetailsSheet(character: CharacterUiModel, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        CharacterDetailsContent(details = details)
+        CharacterDetailsContent(character = character)
     }
 }
 
 @Composable
-fun CharacterDetailsContent(details: CharacterDetailsUiModel, modifier: Modifier = Modifier) {
+fun CharacterDetailsContent(character: CharacterUiModel, modifier: Modifier = Modifier) {
     val placeholder = painterResource(R.drawable.ic_character_placeholder)
     val fallback = stringResource(R.string.value_not_available)
     Column(
@@ -57,8 +56,8 @@ fun CharacterDetailsContent(details: CharacterDetailsUiModel, modifier: Modifier
     ) {
         // wide banner image, top aligned so faces are not cropped
         AsyncImage(
-            model = details.imageUrl,
-            contentDescription = details.name,
+            model = character.imageUrl,
+            contentDescription = character.name,
             placeholder = placeholder,
             error = placeholder,
             fallback = placeholder,
@@ -70,8 +69,8 @@ fun CharacterDetailsContent(details: CharacterDetailsUiModel, modifier: Modifier
                 .clip(MaterialTheme.shapes.extraLarge),
         )
         Spacer(Modifier.height(12.dp))
-        Text(details.name, style = MaterialTheme.typography.headlineSmall)
-        StatusIndicator(status = details.status, modifier = Modifier.padding(top = 4.dp))
+        Text(character.name, style = MaterialTheme.typography.headlineSmall)
+        StatusIndicator(status = character.status, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(12.dp))
 
         Surface(
@@ -80,13 +79,13 @@ fun CharacterDetailsContent(details: CharacterDetailsUiModel, modifier: Modifier
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column {
-                InfoRow(stringResource(R.string.detail_species), details.species ?: fallback)
+                InfoRow(stringResource(R.string.detail_species), character.species ?: fallback)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                InfoRow(stringResource(R.string.detail_gender), details.gender ?: fallback)
+                InfoRow(stringResource(R.string.detail_gender), character.gender ?: fallback)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                InfoRow(stringResource(R.string.detail_origin), details.origin ?: fallback)
+                InfoRow(stringResource(R.string.detail_origin), character.origin ?: fallback)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                InfoRow(stringResource(R.string.detail_location), details.location ?: fallback)
+                InfoRow(stringResource(R.string.detail_location), character.location ?: fallback)
             }
         }
     }
@@ -122,7 +121,7 @@ private const val IMAGE_ASPECT_RATIO = 1.3f
 private fun CharacterDetailsContentPreview() {
     RmflixTheme {
         CharacterDetailsContent(
-            details = CharacterDetailsUiModel(
+            character = CharacterUiModel(
                 id = 4,
                 name = "Beth Smith",
                 imageUrl = null,
