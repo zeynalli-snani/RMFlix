@@ -24,7 +24,7 @@ class CharacterRepositoryImpl @Inject constructor(
         )
         return when (val result = remoteDataSource.fetchCharacters(query)) {
             is NetworkResultDataModel.Success -> result.data.toDomainModel()
-            is NetworkResultDataModel.Failure -> throw CharacterBrowsingException(cursor, result.error.toException())
+            is NetworkResultDataModel.Failure -> throw CharacterBrowsingException(cursor, result.failure.toException())
         }
     }
 }

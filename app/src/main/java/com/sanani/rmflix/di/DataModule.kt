@@ -6,7 +6,8 @@ import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.sanani.rmflix.BuildConfig
-import com.sanani.rmflix.data.local.PreferenceFiles
+import com.sanani.rmflix.data.local.AccountLocalDataSource
+import com.sanani.rmflix.data.local.EncryptedAccountStore
 import com.sanani.rmflix.data.repository.AccountRepositoryImpl
 import com.sanani.rmflix.data.repository.CharacterRepositoryImpl
 import com.sanani.rmflix.data.service.CharacterService
@@ -88,13 +89,13 @@ abstract class DataModule {
         @Singleton
         @ProfilePreferences
         fun provideProfilePreferences(@ApplicationContext context: Context): SharedPreferences =
-            context.getSharedPreferences(PreferenceFiles.PROFILE, Context.MODE_PRIVATE)
+            context.getSharedPreferences(AccountLocalDataSource.PROFILE_FILE_NAME, Context.MODE_PRIVATE)
 
         @Provides
         @Singleton
         @SecurePreferences
         fun provideSecurePreferences(@ApplicationContext context: Context): SharedPreferences =
-            context.getSharedPreferences(PreferenceFiles.SECURE_ACCOUNT, Context.MODE_PRIVATE)
+            context.getSharedPreferences(EncryptedAccountStore.FILE_NAME, Context.MODE_PRIVATE)
 
         @Provides
         @IoDispatcher
